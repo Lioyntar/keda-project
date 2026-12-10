@@ -1,0 +1,47 @@
+# Οι «χρήστες»: ένα Job που τρέχει το Locust μέσα στο cluster και μιλά στην πύλη.
+# Χρησιμοποιεί το image του load generator του Online Boutique (έχει ήδη locust + faker)
+# με το δικό μας locustfile και σενάριο (από το ConfigMap locust-scenario).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: locust
+  namespace: boutique
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels:
+        app: locust
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: locust
+          image: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/loadgenerator:v0.10.7
+          command: ["locust"]
+          args:
+            - "-f"
+            - "/scenario/locustfile.py"
+            - "--headless"
+            - "--host"
+            - "http://boutique-gateway.envoy-gateway-system.svc.cluster.local"
+            - "--only-summary"
+            - "--exit-code-on-error"
+            - "0"
+          env:
+            - name: SCENARIO
+              value: /scenario/scenario.json
+          resources:
+            requests:
+              cpu: 500m
+              memory: 256Mi
+            limits:
+              cpu: "2"
+              memory: 1Gi
+          volumeMounts:
+            - name: scenario
+              mountPath: /scenario
+      volumes:
+        - name: scenario
+          configMap:
+            name: locust-scenario

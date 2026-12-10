@@ -1,0 +1,8 @@
+phase,users,rps,p50_ms,p95_ms,err_rps,cpu%_frontend,rep_frontend,cpu%_productcatalogservice,rep_productcatalogservice,cpu%_currencyservice,rep_currencyservice,cpu%_cartservice,rep_cartservice,cpu%_recommendationservice,rep_recommendationservice,cpu%_adservice,rep_adservice,cpu%_checkoutservice,rep_checkoutservice,cpu%_shippingservice,rep_shippingservice,cpu%_paymentservice,rep_paymentservice,cpu%_emailservice,rep_emailservice,cpu%_redis-cart,rep_redis-cart
+u10,10,2.8,7.0,18.0,0.0,5.0,1.0,3.0,1.0,3.0,1.0,1.0,1.0,3.0,1.0,1.0,1.0,0.0,1.0,1.0,1.0,0.0,1.0,1.0,1.0,1.0,1.0
+u50,50,13.9,7.0,20.0,0.0,26.0,1.0,13.0,1.0,11.0,1.0,5.0,1.0,8.0,1.0,3.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,2.0,1.0
+u100,100,25.9,7.0,37.0,0.0,53.0,1.0,26.0,1.0,20.0,1.0,9.0,1.0,15.0,1.0,5.0,1.0,3.0,1.0,2.0,1.0,1.0,1.0,2.0,1.0,2.0,1.0
+u200,200,53.5,11.0,414.0,0.0,83.0,1.0,43.0,1.0,33.0,1.0,16.0,1.0,31.0,1.0,9.0,1.0,4.0,1.0,4.0,1.0,1.0,1.0,2.0,1.0,4.0,1.0
+u300,300,79.6,43.0,181.0,0.0,97.0,1.0,53.0,1.0,43.0,1.0,25.0,1.0,50.0,1.0,11.0,1.0,7.0,1.0,6.0,1.0,2.0,1.0,3.0,1.0,5.0,1.0
+u400,400,104.7,81.0,639.0,0.06,97.0,1.0,53.0,1.0,48.0,1.0,23.0,1.0,76.0,1.0,11.0,1.0,9.0,1.0,7.0,1.0,2.0,1.0,3.0,1.0,6.0,1.0
+u600,600,136.8,650.0,1176.0,0.05,99.0,1.0,51.0,1.0,54.0,1.0,34.0,1.0,98.0,1.0,13.0,1.0,10.0,1.0,7.0,1.0,2.0,1.0,3.0,1.0,7.0,1.0

@@ -1,0 +1,7 @@
+{
+  "mode": "none",
+  "scenario": "scenarios/boutique-calibration.json",
+  "interval": 2.0,
+  "tail": 90,
+  "started_local": "2026-12-10T18:28:07"
+}

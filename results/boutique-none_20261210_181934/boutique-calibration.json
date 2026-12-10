@@ -1,0 +1,13 @@
+{
+  "seed": 42,
+  "spawn_rate": 50,
+  "phases": [
+    {"name": "u10",  "duration": 60, "users": 10},
+    {"name": "u50",  "duration": 60, "users": 50},
+    {"name": "u100", "duration": 60, "users": 100},
+    {"name": "u200", "duration": 60, "users": 200},
+    {"name": "u300", "duration": 60, "users": 300},
+    {"name": "u400", "duration": 60, "users": 400},
+    {"name": "u600", "duration": 60, "users": 600}
+  ]
+}

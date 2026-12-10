@@ -1,0 +1,11 @@
+{
+  "seed": 42,
+  "spawn_rate": 50,
+  "phases": [
+    {"name": "low",       "duration": 120, "users": 50},
+    {"name": "spike",     "duration": 60,  "users": 500, "spawn_rate": 100},
+    {"name": "high",      "duration": 240, "users": 350},
+    {"name": "ramp_down", "duration": 180, "from": 350, "to": 50},
+    {"name": "idle",      "duration": 180, "users": 20}
+  ]
+}

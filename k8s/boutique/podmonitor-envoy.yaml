@@ -1,0 +1,17 @@
+# Λέει στο Prometheus να διαβάζει τις μετρικές του Envoy (αιτήματα, καθυστέρηση, σφάλματα) κάθε 5 s.
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: envoy-proxy
+  namespace: envoy-gateway-system
+  labels:
+    release: monitoring
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: envoy
+      app.kubernetes.io/component: proxy
+  podMetricsEndpoints:
+    - port: metrics
+      path: /stats/prometheus
+      interval: 5s

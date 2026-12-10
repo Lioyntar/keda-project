@@ -1,0 +1,10 @@
+,boutique-keda_20261210_183229,boutique-hpa_20261210_184926
+mode,keda,hpa
+rps_max,134.8,130.6
+p95_ms_median,80.0,30.0
+p95_ms_max,2348.0,2321.0
+time_over_slo_pct,32.0,14.3
+errors_total,13,13
+replica_seconds_total,12560,10608
+max_total_replicas,19,16
+frontend_max_replicas,5,5

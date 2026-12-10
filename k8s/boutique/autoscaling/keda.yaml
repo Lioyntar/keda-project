@@ -1,0 +1,98 @@
+# KEDA: κλιμάκωση με βάση το traffic των χρηστών ΚΑΙ την ποιότητα υπηρεσίας (QoS).
+# Όρια από τη μέτρηση χωρητικότητας: ένα frontend αντέχει ~80 αιτήματα/s στο όριο CPU,
+# ~50 με καλή καθυστέρηση. Το recommendationservice ~140 στο όριο, άρα ~80 με περιθώριο.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: frontend
+  namespace: boutique
+spec:
+  scaleTargetRef:
+    name: frontend
+  pollingInterval: 5
+  minReplicaCount: 1        # HTTP: χωρίς ουρά, με 0 replicas τα αιτήματα θα χάνονταν
+  maxReplicaCount: 5
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleUp:
+          stabilizationWindowSeconds: 0
+          selectPolicy: Max
+          policies:
+            - type: Percent
+              value: 100
+              periodSeconds: 15
+            - type: Pods
+              value: 4
+              periodSeconds: 15
+        scaleDown:
+          stabilizationWindowSeconds: 60
+          policies:
+            - type: Percent
+              value: 100
+              periodSeconds: 15
+  triggers:
+    # Σήμα 1 - traffic χρηστών: αιτήματα/s στην πύλη. replicas = ceil(αιτήματα/s / 50)
+    - type: prometheus
+      name: traffic
+      metadata:
+        serverAddress: http://monitoring-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
+        query: sum(rate(envoy_cluster_upstream_rq_total{envoy_cluster_name="httproute/boutique/frontend/rule/0"}[30s])) or vector(0)
+        threshold: "50"
+    # Σήμα 2 - QoS: p95 καθυστέρηση (ms) στην πύλη. Αν ξεπεράσει τα 250 ms (στόχος 300 ms),
+    # replicas = ceil(τωρινά × p95 / 250). Ο autoscaler κρατά το ΜΕΓΑΛΥΤΕΡΟ από τα δύο σήματα.
+    - type: prometheus
+      name: latency
+      metricType: Value
+      metadata:
+        serverAddress: http://monitoring-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
+        query: (histogram_quantile(0.95, sum by (le) (rate(envoy_cluster_upstream_rq_time_bucket{envoy_cluster_name="httproute/boutique/frontend/rule/0"}[30s]))) > 0) or vector(0)
+        threshold: "250"
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: recommendationservice
+  namespace: boutique
+spec:
+  scaleTargetRef:
+    name: recommendationservice
+  pollingInterval: 5
+  minReplicaCount: 1        # HTTP: χωρίς ουρά, με 0 replicas τα αιτήματα θα χάνονταν
+  maxReplicaCount: 5
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleUp:
+          stabilizationWindowSeconds: 0
+          selectPolicy: Max
+          policies:
+            - type: Percent
+              value: 100
+              periodSeconds: 15
+            - type: Pods
+              value: 4
+              periodSeconds: 15
+        scaleDown:
+          stabilizationWindowSeconds: 60
+          policies:
+            - type: Percent
+              value: 100
+              periodSeconds: 15
+  triggers:
+    # Σήμα 1 - traffic χρηστών: αιτήματα/s στην πύλη. replicas = ceil(αιτήματα/s / 80)
+    - type: prometheus
+      name: traffic
+      metadata:
+        serverAddress: http://monitoring-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
+        query: sum(rate(envoy_cluster_upstream_rq_total{envoy_cluster_name="httproute/boutique/frontend/rule/0"}[30s])) or vector(0)
+        threshold: "80"
+    # Σήμα 2 - QoS: p95 καθυστέρηση (ms) στην πύλη. Αν ξεπεράσει τα 250 ms (στόχος 300 ms),
+    # replicas = ceil(τωρινά × p95 / 250). Ο autoscaler κρατά το ΜΕΓΑΛΥΤΕΡΟ από τα δύο σήματα.
+    - type: prometheus
+      name: latency
+      metricType: Value
+      metadata:
+        serverAddress: http://monitoring-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
+        query: (histogram_quantile(0.95, sum by (le) (rate(envoy_cluster_upstream_rq_time_bucket{envoy_cluster_name="httproute/boutique/frontend/rule/0"}[30s]))) > 0) or vector(0)
+        threshold: "250"

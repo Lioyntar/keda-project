@@ -1,0 +1,49 @@
+# Η «πόρτα εισόδου» του e-shop: κάθε αίτημα χρήστη περνά από το Envoy και μετριέται.
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: eg
+spec:
+  controllerName: gateway.envoyproxy.io/gatewayclass-controller
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: boutique-gw
+  namespace: boutique
+spec:
+  gatewayClassName: eg
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+---
+# Ό,τι έρχεται στην πύλη πηγαίνει στο frontend
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: frontend
+  namespace: boutique
+spec:
+  parentRefs:
+    - name: boutique-gw
+  rules:
+    - backendRefs:
+        - name: frontend
+          port: 80
+---
+# Σταθερό όνομα για την πύλη (το Envoy Gateway δίνει στη δική του υπηρεσία όνομα με τυχαίο κομμάτι).
+# Το Envoy ακούει την πόρτα 80 του Gateway στην εσωτερική πόρτα 10080.
+apiVersion: v1
+kind: Service
+metadata:
+  name: boutique-gateway
+  namespace: envoy-gateway-system
+spec:
+  selector:
+    gateway.envoyproxy.io/owning-gateway-name: boutique-gw
+    gateway.envoyproxy.io/owning-gateway-namespace: boutique
+  ports:
+    - name: http
+      port: 80
+      targetPort: 10080
